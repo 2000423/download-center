@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凡人修仙 · 网页版</title>
+<style>
+  :root{
+    --bg:#f7f4ee; --card:rgba(255,255,255,.84); --pill:rgba(255,255,255,.78);
+    --stroke:rgba(255,255,255,.95); --stroke-soft:rgba(96,88,112,.12);
+    --accent:#86d4cf; --accent2:#f3b88f; --mint-deep:#5fa8a2;
+    --text:#3d414c; --muted:#7e8492;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:linear-gradient(135deg,#faf7f1 0%,#f5f3f9 52%,#fdf5f0 100%);
+    color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{content:'';position:fixed;z-index:-1;width:520px;height:520px;top:-190px;left:-130px;border-radius:50%;background:#ffe7b7;filter:blur(90px);opacity:.55;box-shadow:1000px 620px 0 60px #ffd9e2;pointer-events:none}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  header{padding:52px 0 8px;text-align:center}
+  .logo{display:inline-flex;align-items:center;gap:12px}
+  .logo .mark{width:8px;height:30px;border-radius:99px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  .logo h1{font-size:34px;letter-spacing:.16em;font-weight:600}
+  header p.tag{margin-top:16px;font-size:14px;color:var(--muted);letter-spacing:.04em;line-height:1.8}
+  .badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .badge{font-size:12px;padding:7px 13px;border-radius:99px;border:1px solid var(--stroke);background:var(--pill);color:var(--muted);box-shadow:0 8px 22px rgba(96,88,112,.07)}
+  .badge b{color:var(--mint-deep)}
+  .cta-row{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+  .btn{font-size:13.5px;padding:11px 22px;border-radius:99px;border:1px solid var(--stroke-soft);background:var(--pill);color:var(--muted);transition:.2s;box-shadow:0 8px 22px rgba(96,88,112,.08)}
+  .btn:hover{border-color:#a5e2dc;transform:translateY(-2px)}
+  .btn.primary{background:linear-gradient(135deg,#a5e2dc,#cdece2);color:#356f6b;font-weight:700;border:0;box-shadow:0 8px 18px rgba(110,182,176,.24)}
+  .btn.primary:hover{filter:brightness(1.06)}
+
+  .sec{padding:64px 0 0}
+  .sec>h2{font-size:19px;font-weight:600;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
+  .sec>h2::before{content:"";width:5px;height:18px;border-radius:99px;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+  .sec>p.desc{margin-top:12px;color:var(--muted);font-size:13px;line-height:1.95;max-width:820px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:14px;margin-top:24px}
+  .cell{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:18px;box-shadow:0 16px 40px rgba(96,88,112,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+  .cell h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .cell h3 i{width:6px;height:6px;border-radius:50%;background:var(--accent);font-style:normal}
+  .cell p{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.85}
+  .rules{margin-top:24px;background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:20px 22px;box-shadow:0 16px 40px rgba(96,88,112,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+  .rules li{list-style:none;font-size:13px;color:var(--muted);line-height:2.1;display:flex;gap:10px}
+  .rules li::before{content:"›";color:var(--mint-deep);font-weight:700;flex:none}
+  .rules b{color:var(--text);font-weight:600}
+  .note{margin-top:30px;padding:18px 22px;border-radius:18px;border:1px solid rgba(243,184,143,.38);background:rgba(243,184,143,.14);font-size:12.5px;line-height:1.9;color:#a97750}
+  footer{margin-top:72px;border-top:1px solid var(--stroke-soft);padding:26px 0 40px;text-align:center;font-size:12px;color:var(--muted)}
+  footer a{color:var(--mint-deep)}
+  @media (max-width:640px){.logo h1{font-size:26px}header{padding-top:36px}.sec{padding-top:44px}}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="logo"><span class="mark"></span><h1>凡人修仙</h1></div>
+  <p class="tag">纯前端单机文字修仙 · 从炼气一层走到飞升，此生能至何境全由你定</p>
+  <div class="badges">
+    <span class="badge">版本 <b>v1.0.0</b></span>
+    <span class="badge">网页版 · 免安装</span>
+    <span class="badge">电脑浏览器直接打开</span>
+    <span class="badge">本地自动存档</span>
+    <span class="badge">无登录 · 无联网</span>
+  </div>
+  <div class="cta-row">
+    <a class="btn primary" href="../">🎮 开始游戏</a>
+    <a class="btn" href="../../">← 返回下载中心</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="sec">
+    <h2>游戏介绍</h2>
+    <p class="desc">你出生于青云山脚，自幼向往修仙之道。打坐吐纳积累修为，历练采集积攒资源，突破境界延长寿元；一边应付妖兽与心魔，一边在宗门、坊市与秘境之间做取舍。时间只向前走，寿元有限，每一次突破失败都要付出代价——这是一局完整的修仙人生，而不是无限刷数值的挂机面板。</p>
+  </section>
+
+  <section class="sec">
+    <h2>可以做什么</h2>
+    <div class="grid">
+      <div class="cell"><h3><i></i>完整修行循环</h3>
+        <p>打坐修炼、采药挖矿、历练战斗、探索秘境、休息调息，十种行动推进日期与季节，每月刷新坊市货物与宗门任务。</p></div>
+      <div class="cell"><h3><i></i>境界与突破</h3>
+        <p>炼气九层起步，经筑基、金丹、元婴直至渡劫飞升。小层与大境界分开演出，渡劫有多段天雷动画，失败会折寿与伤道基。</p></div>
+      <div class="cell"><h3><i></i>回合制战斗</h3>
+        <p>七种技能带蓝耗与冷却，暴击、闪避、护盾、眩晕、中毒、灼烧逐回合结算。可手动出招，也可开启自动战斗并调 1x/2x/4x 演出速度。</p></div>
+      <div class="cell"><h3><i></i>养成与经营</h3>
+        <p>七阶功法可选择主修并参悟，七种丹药与七件丹方、七件装备与强化系统，坊市买卖随行就市，宗门贡献可换丹药功法。</p></div>
+      <div class="cell"><h3><i></i>六区域地图</h3>
+        <p>青云山、黑风林、落霞谷、妖兽山脉、古战场、幽冥秘境依次解锁，越深处敌人越强，掉落也越珍贵。</p></div>
+      <div class="cell"><h3><i></i>本地存档</h3>
+        <p>三个存档槽自动保存，行动后即写入浏览器本地；支持导出存档文本与导入续玩，换电脑也能接着修。</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>暂时做不到</h2>
+    <ul class="rules">
+      <li><b>没有手机端</b>：本作为电脑浏览器设计，三栏界面在窄屏上会改为纵向排列，但主要面向鼠标与键盘操作。</li>
+      <li><b>没有云同步与账号</b>：存档只存在当前浏览器里，清理浏览器数据会丢失，请自行导出存档备份。</li>
+      <li><b>没有多人内容</b>：不含联机、排行榜、交易行与玩家对抗，宗门与坊市均为单机模拟。</li>
+      <li><b>没有手机 App</b>：暂不提供 APK 或 iOS 安装包，也不计划上架应用商店。</li>
+    </ul>
+  </section>
+
+  <div class="note">小提示：首次进入点击「新建角色」设定道号与六维；六维总和固定为 60，可重掷三次，资质会影响修炼速度。所有动画都可在设置里调快或关闭。</div>
+
+</main>
+
+<footer>凡人修仙 · 网页版 &nbsp;|&nbsp; <a href="../">开始游戏</a> &nbsp;·&nbsp; <a href="../../">返回下载中心</a></footer>
+
+</body>
+</html>

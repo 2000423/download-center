@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>凡人修仙 · 网页版</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<div class="app" id="app">
+  <!-- ============ 顶部状态栏 ============ -->
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <span class="brand-mark">仙</span>
+      <div class="brand-txt">
+        <b id="pName">无名</b>
+        <span id="pRealm">炼气一层</span>
+      </div>
+    </div>
+
+    <div class="top-stats">
+      <div class="stat exp-stat">
+        <div class="stat-line"><span>修为</span><em id="expText">0 / 100</em></div>
+        <div class="bar bar-exp"><i id="expBar" style="width:0%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="stat-line"><span>气血</span><em id="hpText">0 / 0</em></div>
+        <div class="bar bar-hp"><i id="hpBar" style="width:0%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="stat-line"><span>灵力</span><em id="mpText">0 / 0</em></div>
+        <div class="bar bar-mp"><i id="mpBar" style="width:0%"></i></div>
+      </div>
+      <div class="stat">
+        <div class="stat-line"><span>心境</span><em id="moodText">70</em></div>
+        <div class="bar bar-mood"><i id="moodBar" style="width:70%"></i></div>
+      </div>
+    </div>
+
+    <div class="top-meta">
+      <div><span>灵石</span><b class="gold" id="stoneText">50</b></div>
+      <div><span>寿元</span><b id="lifeText">16 / 100</b></div>
+      <div><span>时日</span><b id="dateText">第1年1月1日</b></div>
+      <div><span>所在</span><b id="locText">青云山</b></div>
+    </div>
+  </header>
+
+  <!-- ============ 主体三栏 ============ -->
+  <div class="layout">
+    <!-- 左：行动菜单 -->
+    <aside class="actions-col">
+      <div class="col-title"><span>行 动</span><i></i></div>
+      <div class="action-list" id="actionList"></div>
+      <button class="region-mini" id="btnMap" title="打开地图，更换所在区域">
+        <span class="rm-ico">🗺️</span>
+        <span class="rm-txt"><b id="rmName">青云山</b><em id="rmDesc">灵气稀薄的修仙起点</em></span>
+        <span class="rm-arrow">›</span>
+      </button>
+    </aside>
+
+    <!-- 中：场景 + 日志 -->
+    <main class="center-col">
+      <section class="scene" id="scene">
+        <div class="scene-glow"></div>
+        <div class="scene-head">
+          <span class="scene-tag" id="sceneTag">青云山</span>
+          <span class="scene-sub" id="sceneSub">炼气一层 · 初入仙途</span>
+        </div>
+        <p class="scene-desc" id="sceneDesc">青云宗所在的灵山，山脚灵气稀薄，却是修仙者的起点。</p>
+        <div class="scene-progress">
+          <span>区域探索</span>
+          <div class="bar bar-region"><i id="regionBar" style="width:0%"></i></div>
+          <em id="regionText">0%</em>
+        </div>
+      </section>
+
+      <section class="log-wrap">
+        <div class="log-head">
+          <span>行 记</span>
+          <em id="logCount">0 条</em>
+          <button id="btnClearLog" title="清空当前显示的行记">清空</button>
+        </div>
+        <div class="log-list" id="logList"></div>
+      </section>
+    </main>
+
+    <!-- 右：标签面板 -->
+    <aside class="panel-col">
+      <div class="panel-tabs" id="panelTabs"></div>
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </div>
+
+  <!-- ============ 底部栏 ============ -->
+  <footer class="bottombar">
+    <button class="foot-btn primary" id="btnBreakthrough" title="修为满时尝试突破境界">⬆ 突破 <em id="breakHint"></em></button>
+    <button class="foot-btn" id="btnSave" title="保存到当前存档槽">💾 保存</button>
+    <button class="foot-btn" id="btnSaves" title="管理三个存档槽">🗂 存档</button>
+    <div class="foot-spacer"></div>
+    <label class="foot-toggle" title="战斗时自动出招"><input type="checkbox" id="chkAuto" checked><span>自动战斗</span></label>
+    <div class="speed-group" id="speedGroup" title="动画播放速度">
+      <button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
+    </div>
+    <button class="foot-btn" id="btnSettings" title="设置与存档导入导出">⚙ 设置</button>
+  </footer>
+</div>
+
+<!-- ============ 启动 / 角色创建 ============ -->
+<div class="modal-mask show" id="startMask">
+  <div class="modal-box start-box" id="startBox">
+    <div class="start-emblem">仙</div>
+    <h1 class="start-title">凡 人 修 仙</h1>
+    <p class="start-sub">一入仙门，岁月如流。且看此生能至何境。</p>
+
+    <div id="startWelcome">
+      <div class="start-saves" id="startSaves"></div>
+      <div class="start-actions">
+        <button class="big-btn gold" id="btnContinue">继续修行</button>
+        <button class="big-btn" id="btnNewChar">新建角色</button>
+        <button class="big-btn ghost" id="btnLoadStart">读取存档</button>
+      </div>
+    </div>
+
+    <div id="createForm" style="display:none">
+      <div class="create-name">
+        <label>道号</label>
+        <input id="inpName" maxlength="8" placeholder="请输入道号" value="无名">
+      </div>
+      <div class="create-head">
+        <span>先天六维 <em>（总和 60，可重掷 3 次）</em></span>
+        <button class="mini-btn" id="btnReroll">重掷 <b id="rerollLeft">3</b>/3</button>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="qual-row">
+        <span>预览资质</span><b id="qualPreview">凡体</b><em id="qualDesc">修行速度 ×1.0</em>
+      </div>
+      <div class="start-actions">
+        <button class="big-btn gold" id="btnCreate">踏入仙途</button>
+        <button class="big-btn ghost" id="btnBackWelcome">返回</button>
+      </div>
+    </div>
+    <p class="start-tip">纯单机 · 自动存档 · 双击本文件即可游玩</p>
+  </div>
+</div>
+
+<!-- ============ 通用信息 / 确认弹窗 ============ -->
+<div class="modal-mask" id="infoMask">
+  <div class="modal-box info-box" id="infoBox">
+    <h3 id="infoTitle">提示</h3>
+    <div class="info-body" id="infoBody"></div>
+    <div class="modal-actions" id="infoActions"></div>
+  </div>
+</div>
+
+<!-- ============ 存档槽 ============ -->
+<div class="modal-mask" id="savesMask">
+  <div class="modal-box wide-box" id="savesBox">
+    <h3>存档管理 <em>共三个槽位，行动后自动保存</em></h3>
+    <div class="slot-list" id="slotList"></div>
+    <div class="modal-actions"><button class="big-btn ghost" data-close="savesMask">关闭</button></div>
+  </div>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="modal-mask" id="settingsMask">
+  <div class="modal-box wide-box" id="settingsBox">
+    <h3>设置</h3>
+    <div class="settings-list">
+      <label class="set-row"><span>自动战斗<em>战斗回合自动出招</em></span><input type="checkbox" id="setAuto"></label>
+      <label class="set-row"><span>跳过动画<em>战斗演出只保留结果</em></span><input type="checkbox" id="setSkip"></label>
+      <label class="set-row"><span>关闭震屏<em>减少画面晃动</em></span><input type="checkbox" id="setNoShake"></label>
+      <label class="set-row"><span>关闭粒子<em>低配电脑更流畅</em></span><input type="checkbox" id="setNoParticles"></label>
+      <div class="set-row"><span>动画速度<em>影响所有演出时长</em></span><div class="speed-group" id="setSpeed"><button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button></div></div>
+    </div>
+    <div class="io-row">
+      <button class="big-btn" id="btnExport">导出存档</button>
+      <button class="big-btn" id="btnImport">导入存档</button>
+      <button class="big-btn danger" id="btnWipe">清空全部存档</button>
+    </div>
+    <textarea id="ioArea" placeholder="导出的存档文本会显示在这里；也可粘贴存档文本后点导入。" spellcheck="false"></textarea>
+    <div class="modal-actions"><button class="big-btn ghost" data-close="settingsMask">关闭</button></div>
+  </div>
+</div>
+
+<!-- ============ 随机事件 ============ -->
+<div class="modal-mask" id="eventMask">
+  <div class="modal-box event-box" id="eventBox">
+    <div class="event-sigil">缘</div>
+    <h3 id="eventTitle">偶遇</h3>
+    <p class="event-text" id="eventText"></p>
+    <div class="event-options" id="eventOptions"></div>
+  </div>
+</div>
+
+<!-- ============ 战斗 ============ -->
+<div class="modal-mask battle-mask" id="battleMask">
+  <div class="modal-box battle-box" id="battleBox">
+    <div class="battle-head">
+      <span>⚔ 交 锋</span>
+      <button id="btnSkipBattle" title="跳过当前演出">跳过演出 ›</button>
+    </div>
+    <div class="battle-field">
+      <div class="fighter player-fighter" id="battlePlayer">
+        <div class="fighter-avatar">🧘</div>
+        <b id="battlePlayerName">无名</b>
+        <em id="battlePlayerRealm">炼气一层</em>
+        <div class="bar bar-hp"><i id="battlePlayerHp" style="width:100%"></i></div>
+        <span id="battlePlayerHpText">0 / 0</span>
+        <div class="bar bar-mp"><i id="battlePlayerMp" style="width:100%"></i></div>
+        <span id="battlePlayerMpText">0 / 0</span>
+        <div class="fighter-status" id="battlePlayerStatus"></div>
+      </div>
+      <div class="vs-mark">VS</div>
+      <div class="fighter enemy-fighter" id="battleEnemy">
+        <div class="fighter-avatar">👹</div>
+        <b id="battleEnemyName">妖兽</b>
+        <em id="battleEnemyLv">Lv.1</em>
+        <div class="bar bar-hp"><i id="battleEnemyHp" style="width:100%"></i></div>
+        <span id="battleEnemyHpText">0 / 0</span>
+        <div class="fighter-status" id="battleEnemyStatus"></div>
+      </div>
+    </div>
+    <div class="battle-log" id="battleLog"></div>
+    <div class="battle-actions" id="battleActions"></div>
+  </div>
+</div>
+
+<!-- ============ 地图 ============ -->
+<div class="modal-mask" id="mapMask">
+  <div class="modal-box wide-box" id="mapBox">
+    <h3>山 川 舆 图 <em>境界越高，可前往之地越多</em></h3>
+    <div class="region-list" id="regionList"></div>
+    <div class="modal-actions"><button class="big-btn ghost" data-close="mapMask">关闭</button></div>
+  </div>
+</div>
+
+<!-- ============ 结局 ============ -->
+<div class="modal-mask" id="endingMask">
+  <div class="modal-box ending-box" id="endingBox">
+    <div class="ending-sigil" id="endingSigil">终</div>
+    <h1 id="endingTitle">结局</h1>
+    <p id="endingText"></p>
+    <div class="ending-stats" id="endingStats"></div>
+    <div class="start-actions">
+      <button class="big-btn gold" id="btnEndingNew">再开一世</button>
+      <button class="big-btn ghost" id="btnEndingClose">留在此刻</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

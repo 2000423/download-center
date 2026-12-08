@@ -410,6 +410,46 @@
   "owner": "2000423",
   "files": [
     {
+      "id": "xiuxian",
+      "name": "凡人修仙",
+      "type": "web",
+      "icon": "🧘",
+      "version": "1.0.0",
+      "size": "免安装 · 电脑浏览器直接打开",
+      "date": "2026-12-08",
+      "tags": ["网页版", "游戏", "新品"],
+      "platforms": "网页版",
+      "desc": "纯前端单机文字修仙：从青云山脚的炼气一层起步，打坐吐纳积累修为，采药挖矿、历练战斗、探索秘境攒下资源，一路突破筑基、金丹、元婴直至渡劫飞升。七种功法、七种丹药、七件装备与强化系统，宗门任务、坊市买卖、六区域地图与随机事件穿插其间。时间只向前走，寿元有限，突破失败要付出代价——这是一局完整的修仙人生。本地三槽自动存档，可导出导入，无登录无联网。",
+      "file": "xiuxian/about/",
+      "webUrl": "xiuxian/",
+      "cta": "🎮 打开游戏",
+      "features": [
+        "完整修行循环：打坐、采药、挖矿、历练、探索秘境、休息，十种行动推进日期，每月刷新坊市与宗门任务",
+        "境界突破：炼气九层起，经筑基、金丹、元婴直至渡劫飞升；小层、大境界、渡劫分档演出，失败折寿伤道基",
+        "回合制战斗：七种技能带蓝耗冷却，暴击、闪避、护盾、眩晕、中毒、灼烧逐回合结算，可自动战斗与调速",
+        "养成经营：七阶功法参悟切换、七种丹药与七件装备、坊市买卖随行就市、宗门贡献兑换丹药功法",
+        "六区域地图：青云山、黑风林、落霞谷、妖兽山脉、古战场、幽冥秘境依次解锁，越深越强",
+        "本地存档：三个槽位自动保存，支持导出存档文本与导入续玩，换电脑也能接着修"
+      ],
+      "limits": [
+        "没有手机端：三栏界面为电脑浏览器设计，窄屏会改为纵向排列，但主要面向鼠标与键盘操作",
+        "没有云同步与账号：存档只存在当前浏览器，清理浏览器数据会丢失，请自行导出备份",
+        "没有多人内容：不含联机、排行榜、交易行与玩家对抗，宗门与坊市均为单机模拟",
+        "没有手机 App：暂不提供 APK 或 iOS 安装包，也不计划上架应用商店"
+      ],
+      "changelog": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-08",
+          "notes": [
+            "首个版本：角色创建、打坐修炼、境界突破、回合制战斗、宗门任务坊市地图与随机事件",
+            "本地三槽自动存档，支持导出导入；1x/2x/4x 动画速度与跳过演出",
+            "纯前端单机，双击 index.html 或浏览器打开网址即可游玩"
+          ]
+        }
+      ]
+    },
+    {
       "id": "yijuzhicheng",
       "name": "一局之城",
       "type": "apk",
@@ -903,7 +943,9 @@ loadFiles()
     document.getElementById('statVer').textContent = files.map(f => f.version).sort(verCmp).pop() || '—';
     if (!files.length) { list.innerHTML = '<div class="empty">暂无应用，敬请期待</div>'; return; }
 
-    const btnFor = f => f.pageOnly
+    const btnFor = f => f.webUrl
+      ? `<a class="dl-btn orange" href="${f.webUrl}" target="_blank" rel="noopener">${f.cta || '🎮 打开游戏'}</a>`
+      : f.pageOnly
       ? `<a class="dl-btn orange" href="${f.file}" target="_blank" rel="noopener">${f.cta || '📄 查看详情'}</a>`
       : (f.androidOnly && f.apkMirror && !f.desktopUrl
         ? `<a class="dl-btn" href="${f.apkMirror}" download>⬇ 安卓下载</a>`
@@ -992,7 +1034,7 @@ loadFiles()
 
     document.querySelectorAll('.file-card').forEach(card => {
       const f = files.find(x => x.id === card.dataset.id);
-      if (!f || f.pageOnly || (f.androidOnly && f.apkMirror && !f.desktopUrl)) return;
+      if (!f || f.webUrl || f.pageOnly || (f.androidOnly && f.apkMirror && !f.desktopUrl)) return;
       const btn = card.querySelector('.dl-btn');
       if (!btn) return;
       btn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openModal(f); });

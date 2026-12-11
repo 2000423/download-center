@@ -81,7 +81,7 @@
         seed: seed,
         rngCount: 0,
         createdAt: Date.now(),
-        date: { year: 1, month: 1, day: 1, totalDays: 0 },
+        date: { year: 1, month: 0, day: 0, totalDays: 0 },
         player: {
           name: name || '无名',
           age: R.startAge,
@@ -965,12 +965,23 @@
       });
       if (!data.settings) data.settings = def.settings;
       if (!data.stats) data.stats = def.stats;
+      // 日期自愈：始终以 totalDays 为准重算，修复老存档 month/day 与 totalDays 不一致导致的日期倒退
+      if (data.date) {
+        const d = data.date;
+        const t = Math.max(0, d.totalDays || 0);
+        const perYear = R.daysPerMonth * R.monthsPerYear;
+        d.totalDays = t;
+        d.year = Math.floor(t / perYear) + 1;
+        d.month = Math.floor((t % perYear) / R.daysPerMonth);
+        d.day = t % R.daysPerMonth;
+        p.age = R.startAge + Math.floor(t / perYear);
+      }
       return data;
     },
     createTemplateDefaults: function () {
       return {
         version: 1, seed: 0, rngCount: 0, createdAt: 0,
-        date: { year: 1, month: 1, day: 1, totalDays: 0 },
+        date: { year: 1, month: 0, day: 0, totalDays: 0 },
         player: {
           name: '无名', age: 16, realmTier: 0, layer: 1, cultivation: 0,
           stats: { '根骨': 10, '悟性': 10, '神识': 10, '体质': 10, '气运': 10, '意志': 10 },

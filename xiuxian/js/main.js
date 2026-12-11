@@ -635,6 +635,7 @@
     const scene = $('scene');
     if (id === 'meditate') {
       A.gatherParticles(scene);
+      await A.banner('闭关三日', '#b39ae0', '修为 +' + res.gain);
       await A.floatText(scene, '修为 +' + res.gain, '#b39ae0');
     } else if (id === 'herb' || id === 'mine') {
       await A.floatText(scene, '+' + res.qty + ' ' + res.item, '#7ad19a');

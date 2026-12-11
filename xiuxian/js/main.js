@@ -47,6 +47,34 @@
   ];
   let lastSceneArt = '';
 
+  /* ============ 图形化：图标映射 ============ */
+  const ITEM_ICON = {
+    '聚气丹': '🟣', '回春丹': '🟢', '筑基丹': '🔵', '破障丹': '🟡',
+    '洗髓丹': '⚪', '寿元丹': '🟠', '渡劫丹': '🔴',
+    '灵草': '🌿', '百年灵草': '🌱', '妖丹': '🔮', '铁矿': '⛏️', '灵泉': '💧', '法宝碎片': '💠',
+    '铁剑': '🗡️', '青锋剑': '⚔️', '玄铁重剑': '🛡️', '布衣': '🧥', '护身法袍': '🥋', '玉佩': '📿', '飞剑': '🚀',
+    '引气诀': '📜', '青元剑诀': '📕', '长春功': '📗', '玄清诀': '📘', '大衍诀': '📙', '天衍道典': '📔', '太上忘情诀': '📖'
+  };
+  const SKILL_ICON = {
+    '火球术': '🔥', '御剑术': '🗡️', '回春术': '💚', '护体金光': '✨',
+    '神识刺': '🧠', '五雷正法': '⚡', '疗伤诀': '💊'
+  };
+  const STAT_ICON = {
+    '攻击': '⚔️', '防御': '🛡️', '身法': '💨', '命中': '🎯', '闪避': '🌀',
+    '暴击': '💥', '根骨': '🦴', '悟性': '🧠', '神识': '👁️', '体质': '💪', '气运': '🍀', '意志': '🔥'
+  };
+  const LOG_ICON = {
+    gain: '✨', loss: '💢', event: '❔', breakthrough: '⬆️', system: '📌', normal: '•'
+  };
+  function gIcon(id) { return ITEM_ICON[id] || itemIcon({ id: id }); }
+  function skIcon(id) { return SKILL_ICON[id] || '✦'; }
+
+  /* 从日志文本中提炼「数字」做图形化摘要 */
+  function logSummary(text) {
+    const nums = String(text).match(/\d+/g);
+    return nums && nums.length ? nums.slice(0, 2).join('/') : '';
+  }
+
   let started = false;
   let actionLock = false;
   let currentTab = 'attr';
@@ -271,8 +299,8 @@
   function renderActions() {
     const box = $('actionList');
     box.innerHTML = C.ACTIONS.map(function (a) {
-      return '<button class="act-btn ' + (a.id === 'hunt' || a.id === 'explore' ? 'hot' : '') + '" data-act="' + a.id + '" title="' + esc(a.desc) + '">' +
-        '<span class="ico">' + a.icon + '</span><span class="txt"><b>' + a.name + '</b><em>' + esc(a.desc) + '</em></span>' +
+      return '<button class="act-btn ' + (a.id === 'hunt' || a.id === 'explore' ? 'hot' : '') + '" data-act="' + a.id + '" title="' + esc(a.name) + ' · ' + esc(a.desc) + '">' +
+        '<span class="ico">' + a.icon + '</span><span class="txt"><b>' + a.name + '</b></span>' +
         (a.days ? '<span class="days">' + a.days + '日</span>' : '') + '</button>';
     }).join('');
   }
@@ -314,7 +342,11 @@
       const l = E.logs[i];
       const div = document.createElement('div');
       div.className = 'log-item ' + (l.type || 'normal');
-      div.innerHTML = '<span class="log-date">' + esc(l.date) + '</span><span class="log-text">' + esc(l.text) + '</span>';
+      div.title = esc(l.text);
+      const sum = logSummary(l.text);
+      div.innerHTML = '<span class="log-date">' + esc(l.date) + '</span>' +
+        '<span class="log-ico">' + LOG_ICON[l.type] + '</span>' +
+        (sum ? '<span class="log-num">' + sum + '</span>' : '');
       list.appendChild(div);
     }
     renderedLogs = E.logs.length;
@@ -337,53 +369,60 @@
     $('panelBody').innerHTML = fn ? fn() : '';
   }
 
+  function statCell(icon, val, color, tip) {
+    return '<div class="ic-cell" title="' + esc(tip) + '"><span class="ic-emoji">' + icon + '</span><b' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</b></div>';
+  }
   function paneAttr() {
     const p = E.state.player;
+    const main = [
+      statCell('⚔️', p.atk, '#e8c46a', '攻击 ' + p.atk),
+      statCell('🛡️', p.def, '#7fd4dd', '防御 ' + p.def),
+      statCell('💨', p.spd, '', '身法 ' + p.spd),
+      statCell('🎯', p.hit, '', '命中 ' + p.hit),
+      statCell('🌀', Math.round(p.dodge), '', '闪避 ' + Math.round(p.dodge)),
+      statCell('💥', Math.round(p.crit * 100) + '%', '', '暴击率 ' + Math.round(p.crit * 100) + '%'),
+      statCell('🌟', '×' + p.qualMul.toFixed(2), '#e8c46a', '修炼倍率 ' + p.qualMul.toFixed(2)),
+      statCell('🏅', p.contribution, '', '宗门贡献 ' + p.contribution)
+    ].join('');
     const six = ['根骨', '悟性', '神识', '体质', '气运', '意志'].map(function (k) {
-      return '<div class="six-cell"><span>' + k + '</span><b>' + p.stats[k] + '</b></div>';
+      return statCell(STAT_ICON[k], p.stats[k], '', k + ' ' + p.stats[k]);
     }).join('');
-    return '<h4 class="pane-title">属 性</h4>' +
-      '<div class="kv-grid">' +
-      '<div class="kv"><span>资质</span><b style="color:' + qualityColor(p.qualification) + '">' + esc(p.qualification) + '</b></div>' +
-      '<div class="kv"><span>修炼倍率</span><b class="gold">×' + p.qualMul.toFixed(2) + '</b></div>' +
-      '<div class="kv"><span>攻击</span><b class="gold">' + p.atk + '</b></div>' +
-      '<div class="kv"><span>防御</span><b class="cyan">' + p.def + '</b></div>' +
-      '<div class="kv"><span>身法</span><b>' + p.spd + '</b></div>' +
-      '<div class="kv"><span>命中 / 闪避</span><b>' + p.hit + ' / ' + Math.round(p.dodge) + '</b></div>' +
-      '<div class="kv"><span>暴击率</span><b>' + Math.round(p.crit * 100) + '%</b></div>' +
-      '<div class="kv"><span>贡献 / 声望</span><b>' + p.contribution + ' / ' + p.reputation + '</b></div>' +
-      '</div>' +
-      '<h4 class="pane-title">先天六维</h4><div class="six-grid">' + six + '</div>' +
-      '<h4 class="pane-title" style="margin-top:16px">修行记录</h4>' +
-      '<div class="kv-grid">' +
-      '<div class="kv"><span>战斗 / 胜场</span><b>' + E.state.stats.battles + ' / ' + E.state.stats.wins + '</b></div>' +
-      '<div class="kv"><span>突破次数</span><b>' + E.state.stats.breakthroughs + '</b></div>' +
-      '<div class="kv"><span>历练时日</span><b>' + E.state.stats.daysPassed + '</b></div>' +
-      '<div class="kv"><span>炼丹 / 炼器</span><b>' + p.alchemyLevel + ' / ' + p.forgeLevel + '</b></div>' +
-      '</div>';
+    const rec = [
+      statCell('⚔️', E.state.stats.battles + '/' + E.state.stats.wins, '', '战斗/胜场'),
+      statCell('⬆️', E.state.stats.breakthroughs, '', '突破次数'),
+      statCell('📅', E.state.stats.daysPassed, '', '历练时日'),
+      statCell('🧪', p.alchemyLevel + '/' + p.forgeLevel, '', '炼丹/炼器等级')
+    ].join('');
+    return '<div class="ic-grid ic-grid-4">' + main + '</div>' +
+      '<div class="ic-sep"></div><div class="ic-grid ic-grid-3">' + six + '</div>' +
+      '<div class="ic-sep"></div><div class="ic-grid ic-grid-4">' + rec + '</div>';
   }
 
+  function itemTile(it, actLabel) {
+    const cfg = C.ITEMS[it.id] || {};
+    let act = '', data = '';
+    if (cfg.kind === 'pill') {
+      const unusable = it.id === '筑基丹' || it.id === '破障丹' || it.id === '渡劫丹';
+      act = unusable ? '突破' : '服'; data = 'data-act="use" data-id="' + esc(it.id) + '"' + (unusable ? ' disabled' : '');
+    } else if (cfg.kind === 'equip') { act = '穿'; data = 'data-act="wear" data-id="' + esc(it.id) + '"'; }
+    else if (cfg.kind === 'technique') { act = '习'; data = 'data-act="learn" data-id="' + esc(it.id) + '"'; }
+    return '<div class="item-tile" title="' + esc(it.id) + (cfg.desc ? ' · ' + esc(cfg.desc) : '') + '">' +
+      '<span class="it-q" style="background:' + qualityColor(cfg.quality) + '"></span>' +
+      '<span class="it-icon">' + gIcon(it.id) + '</span>' +
+      '<span class="it-qty">×' + it.qty + '</span>' +
+      (act ? '<button class="it-act" ' + data + '>' + act + '</button>' : '') +
+      '<span class="it-name">' + esc(it.id) + '</span></div>';
+  }
   function paneBag() {
     const p = E.state.player;
-    if (!p.inventory.length) return '<h4 class="pane-title">背 包</h4><div class="empty">空空如也。去采药、历练或坊市添置些东西吧。</div>';
-    const rows = p.inventory.map(function (it) {
-      const cfg = C.ITEMS[it.id] || {};
-      let btn = '';
-      if (cfg.kind === 'pill') {
-        const unusable = it.id === '筑基丹' || it.id === '破障丹' || it.id === '渡劫丹';
-        btn = '<button class="mini-btn" data-act="use" data-id="' + esc(it.id) + '" ' + (unusable ? 'disabled title="突破时使用"' : '') + '>' + (unusable ? '突破用' : '服用') + '</button>';
-      } else if (cfg.kind === 'equip') {
-        btn = '<button class="mini-btn" data-act="wear" data-id="' + esc(it.id) + '">穿戴</button>';
-      } else if (cfg.kind === 'technique') {
-        btn = '<button class="mini-btn" data-act="learn" data-id="' + esc(it.id) + '">研习</button>';
-      }
-      return '<div class="item-row"><div class="it-ico" style="color:' + qualityColor(cfg.quality) + '">' + itemIcon(cfg) + '</div>' +
-        '<div class="it-main"><b>' + esc(it.id) + '</b><em>' + esc(cfg.desc || '') + '</em></div>' +
-        '<span class="qty">×' + it.qty + '</span>' + btn + '</div>';
-    }).join('');
-    return '<h4 class="pane-title">背 包</h4><p class="pane-hint">丹药可直接服用，装备点击穿戴，功法点击研习。</p><div class="item-list">' + rows + '</div>';
+    if (!p.inventory.length) return '<div class="empty">空空如也</div>';
+    return '<div class="item-grid">' + p.inventory.map(function (it) { return itemTile(it); }).join('') + '</div>';
   }
 
+  function gradeStars(g) {
+    const n = { '凡阶':1,'黄阶':2,'玄阶':3,'地阶':4,'天阶':5,'仙阶':6 }[g] || 1;
+    return '★'.repeat(n) + '☆'.repeat(6 - n);
+  }
   function paneTech() {
     const p = E.state.player;
     const tech = C.TECHNIQUES[p.mainTechnique] || C.TECHNIQUES['引气诀'];
@@ -391,42 +430,45 @@
       const t = C.TECHNIQUES[id];
       if (!t) return '';
       const on = id === p.mainTechnique;
-      return '<button class="mini-btn ' + (on ? '' : 'plain') + '" data-act="settech" data-id="' + esc(id) + '" ' + (on ? 'disabled' : '') + '>' + (on ? '当前 · ' : '') + esc(id) + '</button>';
+      return '<div class="tech-tile' + (on ? ' on' : '') + '" title="' + esc(id) + ' · ' + esc(t.grade) + '"' + (on ? '' : ' data-act="settech" data-id="' + esc(id) + '"') + '>' +
+        '<span class="tt-star">' + gradeStars(t.grade) + '</span><span class="tt-icon">' + gIcon(id) + '</span><span class="tt-name">' + esc(id) + '</span></div>';
     }).join('');
     const skills = p.skills.map(function (id) {
       const s = C.SKILLS[id];
       if (!s) return '';
-      return '<span class="skill-chip" title="' + esc(s.desc) + '">' + esc(id) + ' <b>' + (p.skillProf[id] || 0) + '熟</b></span>';
+      return '<div class="skill-tile" title="' + esc(id) + ' · 熟练 ' + (p.skillProf[id] || 0) + '">' +
+        '<span class="st-ico" style="color:' + s.color + '">' + skIcon(id) + '</span>' +
+        '<span class="st-name">' + esc(id) + '</span><b class="st-prof">' + (p.skillProf[id] || 0) + '</b></div>';
     }).join('');
     const cost = p.techLevel * 500;
-    return '<h4 class="pane-title">功 法</h4>' +
-      '<div class="tech-card"><div class="tc-top"><b>《' + esc(p.mainTechnique) + '》</b><em>' + esc(tech.grade) + ' · 第 ' + p.techLevel + ' 层</em></div>' +
-      '<p>' + esc(tech.desc) + '</p>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="mini-btn" data-act="uptech" ' + (p.techLevel >= 10 ? 'disabled' : '') + '>参悟（' + cost + ' 灵石）</button></div></div>' +
-      '<h4 class="pane-title">已习功法</h4><div class="skill-row">' + learned + '</div>' +
-      '<h4 class="pane-title" style="margin-top:16px">掌握技能</h4><div class="skill-row">' + (skills || '<span class="empty">尚无技能</span>') + '</div>' +
-      '<p class="pane-hint" style="margin-top:12px">大境界突破时可领悟新技能；战斗中使用技能会积累熟练度。</p>';
+    return '<div class="tech-hero" title="' + esc(tech.desc) + '">' +
+      '<span class="th-icon">' + gIcon(p.mainTechnique) + '</span>' +
+      '<div class="th-info"><div class="th-stars">' + gradeStars(tech.grade) + '</div><div class="th-lv">Lv.' + p.techLevel + '</div></div>' +
+      '<button class="th-up" data-act="uptech" ' + (p.techLevel >= 10 ? 'disabled' : '') + ' title="参悟，花费 ' + cost + ' 灵石">⬆<em>💰' + cost + '</em></button></div>' +
+      '<div class="ic-label">功法</div><div class="tech-grid">' + learned + '</div>' +
+      '<div class="ic-label">技能</div><div class="skill-grid">' + (skills || '<div class="empty">尚无技能</div>') + '</div>';
   }
 
   function paneEquip() {
     const p = E.state.player;
+    const slotIcon = { '武器': '⚔️', '衣服': '🧥', '护符': '📿', '法宝': '🚀' };
     const slots = ['武器', '衣服', '护符', '法宝'].map(function (s) {
       const eq = p.equipment[s];
       const cfg = eq ? C.ITEMS[eq.id] : null;
-      return '<div class="equip-slot"><b>' + s + '</b><em>' + (eq ? esc(eq.id) + (eq.level ? ' +' + eq.level : '') : '— 空 —') + '</em>' +
-        (eq ? '<button class="mini-btn plain" data-act="enhance" data-slot="' + s + '">强化</button>' : '') +
-        (cfg ? '<span style="font-size:10px;color:#6b7a99">攻+' + (cfg.atk || 0) + ' 防+' + (cfg.def || 0) + '</span>' : '') + '</div>';
+      return '<div class="equip-tile' + (eq ? ' filled' : '') + '" title="' + (eq ? esc(eq.id) : s + '（空）') + '">' +
+        '<span class="eq-slot-ico">' + slotIcon[s] + '</span>' +
+        (eq ? '<span class="eq-icon">' + gIcon(eq.id) + '</span>' +
+          (eq.level ? '<span class="eq-plus">+' + eq.level + '</span>' : '') +
+          '<span class="eq-stat">' + (cfg.atk ? '⚔' + cfg.atk : '') + ' ' + (cfg.def ? '🛡' + cfg.def : '') + '</span>' +
+          '<button class="eq-up" data-act="enhance" data-slot="' + s + '" title="强化，消耗铁矿">⬆</button>'
+          : '<span class="eq-empty">+</span>') + '</div>';
     }).join('');
     const owned = p.inventory.filter(function (it) {
       const cfg = C.ITEMS[it.id];
       return cfg && cfg.kind === 'equip';
     });
-    const list = owned.length ? owned.map(function (it) {
-      return '<div class="item-row"><div class="it-ico">' + itemIcon(C.ITEMS[it.id]) + '</div><div class="it-main"><b>' + esc(it.id) + '</b><em>' + esc(C.ITEMS[it.id].desc) + '</em></div><button class="mini-btn" data-act="wear" data-id="' + esc(it.id) + '">穿戴</button></div>';
-    }).join('') : '<div class="empty">背包中暂无装备。</div>';
-    return '<h4 class="pane-title">装 备</h4><div class="equip-slots">' + slots + '</div>' +
-      '<h4 class="pane-title">可用装备</h4><div class="item-list">' + list + '</div>' +
-      '<p class="pane-hint" style="margin-top:10px">强化消耗铁矿，+7 后失败可能掉级。</p>';
+    const list = owned.length ? '<div class="item-grid">' + owned.map(function (it) { return itemTile(it); }).join('') + '</div>' : '<div class="empty">背包中暂无装备</div>';
+    return '<div class="equip-grid">' + slots + '</div><div class="ic-label">可用装备</div>' + list;
   }
 
   function recipeRows(recipes, act) {
@@ -435,54 +477,63 @@
       const r = recipes[id];
       const mats = Object.keys(r.materials).map(function (m) {
         const have = E.itemCount(m), need = r.materials[m];
-        return '<span class="' + (have < need ? 'lack' : '') + '">' + m + ' ' + have + '/' + need + '</span>';
-      }).join(' · ');
+        return '<span class="mat-chip' + (have < need ? ' lack' : '') + '" title="' + esc(m) + ' ' + have + '/' + need + '">' +
+          gIcon(m) + '<b>' + have + '/' + need + '</b></span>';
+      }).join('');
       const rate = act === 'forge' ? E.forgeRate(p.forgeLevel) : E.alchemyRate(id);
       const locked = (act === 'forge' ? p.forgeLevel : p.alchemyLevel) < r.level;
-      return '<div class="recipe-row"><div class="recipe-top"><b style="color:' + qualityColor(C.ITEMS[id].quality) + '">' + esc(id) + '</b>' +
-        '<em>成功率 ' + Math.round(rate * 100) + '%</em></div>' +
-        '<div class="recipe-mat">' + mats + (locked ? ' · <span class="lack">需炼丹术 ' + r.level + ' 级</span>' : '') + '</div>' +
-        '<div class="recipe-foot"><button class="mini-btn" data-act="' + act + '" data-id="' + esc(id) + '" ' + (locked ? 'disabled' : '') + '>' + (act === 'forge' ? '炼器' : '炼丹') + '</button></div></div>';
+      const pct = Math.round(rate * 100);
+      return '<div class="recipe-card' + (locked ? ' locked' : '') + '">' +
+        '<div class="rc-head"><span class="rc-icon">' + gIcon(id) + '</span>' +
+        '<div class="rc-rate"><div class="rc-ring" style="--pct:' + pct + '"><span>' + pct + '%</span></div></div>' +
+        (locked ? '<span class="rc-lock">🔒' + r.level + '</span>' : '') + '</div>' +
+        '<div class="rc-name">' + esc(id) + '</div>' +
+        '<div class="rc-mats">' + mats + '</div>' +
+        '<button class="rc-btn" data-act="' + act + '" data-id="' + esc(id) + '" ' + (locked ? 'disabled' : '') + '>' + (act === 'forge' ? '⚒ 炼器' : '⚗ 炼丹') + '</button></div>';
     }).join('');
   }
   function paneCraft() {
     const p = E.state.player;
-    return '<h4 class="pane-title">炼 丹</h4><p class="pane-hint">炼丹术 ' + p.alchemyLevel + ' 级 · 经验 ' + p.alchemyExp + '/10' + '</p>' +
-      recipeRows(C.RECIPES, 'alchemy') +
-      '<h4 class="pane-title" style="margin-top:16px">炼 器</h4><p class="pane-hint">炼器术 ' + p.forgeLevel + ' 级 · 经验 ' + p.forgeExp + '/10</p>' +
-      recipeRows(C.FORGE_RECIPES, 'forge');
+    return '<div class="ic-label">炼丹 <span>Lv.' + p.alchemyLevel + ' · ' + p.alchemyExp + '/10</span></div>' +
+      '<div class="recipe-grid">' + recipeRows(C.RECIPES, 'alchemy') + '</div>' +
+      '<div class="ic-label">炼器 <span>Lv.' + p.forgeLevel + ' · ' + p.forgeExp + '/10</span></div>' +
+      '<div class="recipe-grid">' + recipeRows(C.FORGE_RECIPES, 'forge') + '</div>';
   }
 
   function paneSect() {
     const p = E.state.player;
     if (!p.sect) {
-      return '<h4 class="pane-title">宗 门</h4><div class="empty">你目前是散修。<br>达到炼气三层后，可加入青云宗。</div>' +
-        '<div style="display:flex;justify-content:center"><button class="big-btn gold" data-act="joinsect">加入青云宗</button></div>';
+      return '<div class="empty">散修 · 炼气三层可入宗门</div>' +
+        '<div style="display:flex;justify-content:center;margin-top:12px"><button class="big-btn gold" data-act="joinsect">🏯 加入青云宗</button></div>';
     }
     const rank = C.SECT.ranks.find(function (r) { return r.id === p.sectRank; }) || C.SECT.ranks[0];
     const ex = C.SECT.exchange.map(function (e, i) {
-      return '<div class="ex-row"><b>' + esc(e.id) + ' ×' + e.qty + '</b><em>' + e.contribution + ' 贡献</em>' +
-        '<button class="mini-btn" data-act="exchange" data-idx="' + i + '" ' + (p.contribution < e.contribution ? 'disabled' : '') + '>兑换</button></div>';
+      return '<div class="ex-row"><span class="ex-ico">' + gIcon(e.id) + '</span><b>×' + e.qty + '</b>' +
+        '<em>🏅' + e.contribution + '</em>' +
+        '<button class="mini-btn" data-act="exchange" data-idx="' + i + '" ' + (p.contribution < e.contribution ? 'disabled' : '') + '>换</button></div>';
     }).join('');
-    return '<h4 class="pane-title">宗 门</h4><div class="sect-head"><b>' + esc(p.sect) + ' · ' + esc(p.sectRank) + '</b>' +
-      '<p>每月俸禄 ' + rank.salary + ' 灵石 · 当前贡献 ' + p.contribution + '</p></div>' +
-      '<h4 class="pane-title">贡献兑换</h4>' + ex +
-      '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="big-btn ghost" data-act="leavesect">叛出宗门</button></div>';
+    return '<div class="sect-hero"><span class="sh-ico">🏯</span><div class="sh-info"><b>' + esc(p.sect) + '</b><span>' + esc(p.sectRank) + '</span></div>' +
+      '<div class="sh-num"><span>💰</span><b>' + rank.salary + '</b><em>/月</em></div>' +
+      '<div class="sh-num"><span>🏅</span><b>' + p.contribution + '</b></div></div>' +
+      '<div class="ic-label">贡献兑换</div>' + ex +
+      '<div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="big-btn ghost" data-act="leavesect">叛出</button></div>';
   }
 
   function paneQuest() {
     const p = E.state.player;
-    if (!p.sect) return '<h4 class="pane-title">任 务</h4><div class="empty">加入宗门后，每月可领取三个任务。</div>';
+    if (!p.sect) return '<div class="empty">入宗门后每月可领任务</div>';
+    const typeIcon = { '采集': '🌿', '击杀': '⚔️', '探索': '🧭', '炼丹': '⚗️', '炼器': '⚒️' };
     const cards = p.quests.map(function (q, i) {
       const pct = Math.min(100, q.progress / q.need * 100);
-      const label = q.type === '探索' ? '探索次数' : (q.target ? '目标：' + q.target : '进度');
-      return '<div class="quest-card"><div class="quest-top"><b>' + esc(q.title) + '</b><em>贡献+' + q.reward.contribution + ' 灵石+' + q.reward.stones + '</em></div>' +
-        '<div class="quest-prog"><span>' + label + '</span><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + q.progress + '/' + q.need + '</span></div>' +
+      return '<div class="quest-card"><div class="quest-top"><span class="q-ico">' + (typeIcon[q.type] || '📋') + '</span>' +
+        '<b title="' + esc(q.title) + '">' + esc(q.title) + '</b>' +
+        '<em>🏅' + q.reward.contribution + ' 💰' + q.reward.stones + '</em></div>' +
+        '<div class="quest-prog"><div class="bar"><i style="width:' + pct + '%"></i></div><span>' + q.progress + '/' + q.need + '</span></div>' +
         '<div class="quest-foot">' + (q.done
-          ? (q.claimed ? '<span class="done-tag">已领取 ✓</span>' : '<button class="mini-btn" data-act="claim" data-idx="' + i + '">领取奖励</button>')
-          : '<span style="font-size:11px;color:#6b7a99">进行中</span>') + '</div></div>';
+          ? (q.claimed ? '<span class="done-tag">✓ 已领</span>' : '<button class="mini-btn" data-act="claim" data-idx="' + i + '">领取</button>')
+          : '') + '</div></div>';
     }).join('');
-    return '<h4 class="pane-title">任 务</h4><p class="pane-hint">任务每月刷新；采集、击杀与探索会累积进度。</p>' + (cards || '<div class="empty">暂无任务。</div>');
+    return cards || '<div class="empty">暂无任务</div>';
   }
 
   function paneShop() {
@@ -490,17 +541,24 @@
     const rows = C.SHOP_GOODS.filter(function (id) { return (stock[id] || 0) > 0; }).map(function (id) {
       const it = C.ITEMS[id];
       const price = Math.ceil(it.price * C.SHOP_RULES.buyMul);
-      return '<div class="shop-row"><div class="it-ico" style="font-size:15px">' + itemIcon(it) + '</div>' +
-        '<div class="s-name">' + esc(id) + '<em>' + esc(it.quality || '') + ' · 存 ' + stock[id] + '</em></div>' +
-        '<span class="s-price">' + price + '灵石</span><button class="mini-btn" data-act="buy" data-id="' + esc(id) + '" ' + (E.state.player.spiritStones < price ? 'disabled' : '') + '>买</button></div>';
+      return '<div class="shop-tile" title="' + esc(id) + ' · 存 ' + stock[id] + '">' +
+        '<span class="st-q" style="background:' + qualityColor(it.quality) + '"></span>' +
+        '<span class="st-icon">' + gIcon(id) + '</span><span class="st-stock">×' + stock[id] + '</span>' +
+        '<span class="st-price">💰' + price + '</span>' +
+        '<button class="st-buy" data-act="buy" data-id="' + esc(id) + '" ' + (E.state.player.spiritStones < price ? 'disabled' : '') + '>买</button>' +
+        '<span class="st-name">' + esc(id) + '</span></div>';
     }).join('');
     const sell = E.state.player.inventory.filter(function (it) { return C.ITEMS[it.id]; }).map(function (it) {
       const price = Math.floor(C.ITEMS[it.id].price * C.SHOP_RULES.sellMul);
-      return '<div class="shop-row"><div class="s-name">' + esc(it.id) + '<em>持有 ' + it.qty + '</em></div>' +
-        '<span class="s-price">+' + price + '灵石</span><button class="mini-btn plain" data-act="sell" data-id="' + esc(it.id) + '">卖</button></div>';
+      return '<div class="shop-tile" title="持有 ' + it.qty + '">' +
+        '<span class="st-icon">' + gIcon(it.id) + '</span><span class="st-stock">×' + it.qty + '</span>' +
+        '<span class="st-price">💰+' + price + '</span>' +
+        '<button class="st-buy sell" data-act="sell" data-id="' + esc(it.id) + '">卖</button>' +
+        '<span class="st-name">' + esc(it.id) + '</span></div>';
     }).join('');
-    return '<h4 class="pane-title">坊 市</h4><p class="pane-hint">每月刷新货物 · 买入 ×1.2，卖出 ×0.6</p>' + (rows || '<div class="empty">本月货物已售罄。</div>') +
-      '<h4 class="pane-title" style="margin-top:16px">出 售</h4>' + (sell || '<div class="empty">背包里没有可出售的物品。</div>');
+    return '<div class="ic-label">购入 <span>💰' + E.state.player.spiritStones + '</span></div>' +
+      '<div class="shop-grid">' + (rows || '<div class="empty">已售罄</div>') + '</div>' +
+      '<div class="ic-label">出售</div><div class="shop-grid">' + (sell || '<div class="empty">无可售物品</div>') + '</div>';
   }
 
   function renderAll() {

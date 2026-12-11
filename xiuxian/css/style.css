@@ -878,6 +878,51 @@ body.prestart .app { opacity: 0; }
 .st-buy.sell { border-color: var(--line); background: rgba(255,255,255,.06); color: var(--txt-2); }
 .st-name { font-size: 9px; color: var(--txt-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
+/* ============================================================
+ * 闭关逐日推进浮层
+ * ============================================================ */
+.meditation-wrap {
+  position: fixed; inset: 0; z-index: 1350;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, rgba(20, 32, 58, .92), rgba(6, 11, 24, .97) 70%);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+}
+.med-halo {
+  position: absolute; left: 50%; top: 46%; width: 420px; height: 420px;
+  margin: -210px 0 0 -210px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(179, 154, 224, .28), rgba(179, 154, 224, .05) 45%, transparent 68%);
+  animation: medPulse 3.2s ease-in-out infinite;
+}
+@keyframes medPulse { 0%, 100% { transform: scale(.9); opacity: .6; } 50% { transform: scale(1.1); opacity: 1; } }
+.med-seal {
+  width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%;
+  font-family: var(--font-serif); font-size: 52px; color: var(--gold-2);
+  border: 1px solid var(--line-gold); background: radial-gradient(circle, rgba(232, 196, 106, .16), transparent 70%);
+  box-shadow: 0 0 50px rgba(179, 154, 224, .3);
+  animation: medFloat 4s ease-in-out infinite;
+}
+@keyframes medFloat { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-10px) rotate(3deg); } }
+.med-title { font-family: var(--font-serif); font-size: 28px; letter-spacing: 10px; color: var(--gold-2); text-shadow: 0 0 24px rgba(232, 196, 106, .35); }
+.med-date {
+  font-family: var(--font-serif); font-size: 20px; letter-spacing: 4px; color: var(--cyan);
+  min-height: 30px; text-shadow: 0 0 18px rgba(127, 212, 221, .4);
+}
+.med-date.tick { animation: medTick .5s cubic-bezier(.22, 1, .36, 1); }
+@keyframes medTick { from { opacity: 0; transform: translateY(14px) scale(.9); } to { opacity: 1; transform: none; } }
+.med-dots { display: flex; gap: 14px; }
+.med-dots i {
+  width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line-gold);
+  background: rgba(255, 255, 255, .05); transition: background .35s, box-shadow .35s, transform .35s;
+}
+.med-dots i.on { background: var(--gold); box-shadow: 0 0 16px rgba(232, 196, 106, .7); transform: scale(1.25); }
+.med-hint { font-size: 12px; color: var(--txt-3); letter-spacing: 2px; }
+.med-gain {
+  margin-top: 8px; font-family: var(--font-serif); font-size: 34px; font-weight: bold;
+  color: var(--purple); text-shadow: 0 0 26px rgba(179, 154, 224, .6); opacity: 0;
+}
+
 /* ================= 自适应 ================= */
 @media (max-width: 1180px) {
   .layout { grid-template-columns: 168px minmax(300px, 1fr) 290px; }

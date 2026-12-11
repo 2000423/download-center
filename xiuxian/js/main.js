@@ -599,6 +599,7 @@
     A.lock();
     A.enqueue(async function () {
       let res = null;
+      const startTotal = E.state.date.totalDays;
       try {
         if (id === 'meditate') res = E.meditate();
         else if (id === 'herb' || id === 'mine') res = E.gather(id);
@@ -607,8 +608,12 @@
         E.checkEnding();
         saveGame();
         syncSpeedUI(A.speed);
+        if (id === 'meditate') {
+          // 打坐：先逐日推进时间，走完三日再显示修为
+          await playMeditation(startTotal, res);
+        }
         renderAll();
-        await playActionAnim(id, res);
+        if (id !== 'meditate') await playActionAnim(id, res);
         await afterAction(id, res);
       } catch (e) {
         console.error('[action]', e);
@@ -631,12 +636,60 @@
     return { rest: true };
   }
 
+  /* 日期显示：由 totalDays 推导 */
+  function dateLabel(totalDays) {
+    const R = C.RULES;
+    const perYear = R.daysPerMonth * R.monthsPerYear;
+    const t = Math.max(0, totalDays || 0);
+    const year = Math.floor(t / perYear) + 1;
+    const month = Math.floor((t % perYear) / R.daysPerMonth) + 1;
+    const day = t % R.daysPerMonth + 1;
+    return { year: year, month: month, day: day, text: '第' + year + '年' + month + '月' + day + '日' };
+  }
+
+  /* 闭关逐日推进：时间一天天走，走完才给经验 */
+  async function playMeditation(startTotal, res) {
+    const wrap = document.createElement('div');
+    wrap.className = 'meditation-wrap';
+    wrap.innerHTML =
+      '<div class="med-halo"></div>' +
+      '<div class="med-seal">闭</div>' +
+      '<div class="med-title">闭 关 三 日</div>' +
+      '<div class="med-date" id="medDate"></div>' +
+      '<div class="med-dots" id="medDots"><i></i><i></i><i></i></div>' +
+      '<div class="med-hint">灵气运转，静心吐纳…</div>';
+    document.body.appendChild(wrap);
+    await A.fadeIn(wrap, 320);
+
+    const dateEl = wrap.querySelector('#medDate');
+    const dots = wrap.querySelectorAll('#medDots i');
+    // 时间一天一天推进：第 1/2/3 天
+    for (let d = 1; d <= 3; d++) {
+      const label = dateLabel(startTotal + d);
+      dateEl.textContent = label.text;
+      dateEl.classList.remove('tick');
+      void dateEl.offsetWidth;
+      dateEl.classList.add('tick');
+      if (dots[d - 1]) dots[d - 1].classList.add('on');
+      if (!A.skipRequested) await A.waitSkippable(650);
+    }
+    // 三日后才显示经验
+    const gain = document.createElement('div');
+    gain.className = 'med-gain';
+    gain.textContent = '修为 +' + res.gain;
+    wrap.appendChild(gain);
+    A.gatherParticles(wrap);
+    await A.fadeIn(gain, 280);
+    if (!A.skipRequested) await A.waitSkippable(520);
+    await A.fadeOut(wrap, 260);
+    wrap.remove();
+  }
+
   async function playActionAnim(id, res) {
     const scene = $('scene');
     if (id === 'meditate') {
+      // 经验展示已并入 playMeditation，这里只补粒子
       A.gatherParticles(scene);
-      await A.banner('闭关三日', '#b39ae0', '修为 +' + res.gain);
-      await A.floatText(scene, '修为 +' + res.gain, '#b39ae0');
     } else if (id === 'herb' || id === 'mine') {
       await A.floatText(scene, '+' + res.qty + ' ' + res.item, '#7ad19a');
     } else if (id === 'rest') {

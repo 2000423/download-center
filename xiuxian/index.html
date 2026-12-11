@@ -4,11 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<title>凡人修仙 · 网页版</title>
+<title>凡人修仙 · 图像版</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="prestart">
 <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<!-- 全局场景底图（随区域切换） -->
+<div class="world-bg" id="worldBg" aria-hidden="true"></div>
+<div class="world-veil" aria-hidden="true"></div>
 
 <div class="app" id="app">
   <!-- ============ 顶部状态栏 ============ -->
@@ -48,9 +52,8 @@
     </div>
   </header>
 
-  <!-- ============ 主体三栏 ============ -->
+  <!-- ============ 主体：左行动 / 中场景 / 右面板 ============ -->
   <div class="layout">
-    <!-- 左：行动菜单 -->
     <aside class="actions-col">
       <div class="col-title"><span>行 动</span><i></i></div>
       <div class="action-list" id="actionList"></div>
@@ -61,22 +64,29 @@
       </button>
     </aside>
 
-    <!-- 中：场景 + 日志 -->
     <main class="center-col">
+      <!-- 场景舞台：大图 + 立绘 + 场景信息 -->
       <section class="scene" id="scene">
-        <div class="scene-glow"></div>
-        <div class="scene-head">
-          <span class="scene-tag" id="sceneTag">青云山</span>
-          <span class="scene-sub" id="sceneSub">炼气一层 · 初入仙途</span>
-        </div>
-        <p class="scene-desc" id="sceneDesc">青云宗所在的灵山，山脚灵气稀薄，却是修仙者的起点。</p>
-        <div class="scene-progress">
-          <span>区域探索</span>
-          <div class="bar bar-region"><i id="regionBar" style="width:0%"></i></div>
-          <em id="regionText">0%</em>
+        <div class="scene-art" id="sceneArt" aria-hidden="true"></div>
+        <div class="scene-haze" aria-hidden="true"></div>
+        <div class="hero-figure" id="heroFigure" aria-hidden="true"></div>
+        <div class="scene-bloom" aria-hidden="true"></div>
+
+        <div class="scene-info">
+          <div class="scene-head">
+            <span class="scene-tag" id="sceneTag">青云山</span>
+            <span class="scene-sub" id="sceneSub">炼气一层 · 初入仙途</span>
+          </div>
+          <p class="scene-desc" id="sceneDesc">青云宗所在的灵山，山脚灵气稀薄，却是修仙者的起点。</p>
+          <div class="scene-progress">
+            <span>区域探索</span>
+            <div class="bar bar-region"><i id="regionBar" style="width:0%"></i></div>
+            <em id="regionText">0%</em>
+          </div>
         </div>
       </section>
 
+      <!-- 行记浮层 -->
       <section class="log-wrap">
         <div class="log-head">
           <span>行 记</span>
@@ -87,14 +97,12 @@
       </section>
     </main>
 
-    <!-- 右：标签面板 -->
     <aside class="panel-col">
       <div class="panel-tabs" id="panelTabs"></div>
       <div class="panel-body" id="panelBody"></div>
     </aside>
   </div>
 
-  <!-- ============ 底部栏 ============ -->
   <footer class="bottombar">
     <button class="foot-btn primary" id="btnBreakthrough" title="修为满时尝试突破境界">⬆ 突破 <em id="breakHint"></em></button>
     <button class="foot-btn" id="btnSave" title="保存到当前存档槽">💾 保存</button>
@@ -111,38 +119,41 @@
 <!-- ============ 启动 / 角色创建 ============ -->
 <div class="modal-mask show" id="startMask">
   <div class="modal-box start-box" id="startBox">
-    <div class="start-emblem">仙</div>
-    <h1 class="start-title">凡 人 修 仙</h1>
-    <p class="start-sub">一入仙门，岁月如流。且看此生能至何境。</p>
+    <div class="start-art" aria-hidden="true"></div>
+    <div class="start-content">
+      <div class="start-emblem">仙</div>
+      <h1 class="start-title">凡 人 修 仙</h1>
+      <p class="start-sub">一入仙门，岁月如流。且看此生能至何境。</p>
 
-    <div id="startWelcome">
-      <div class="start-saves" id="startSaves"></div>
-      <div class="start-actions">
-        <button class="big-btn gold" id="btnContinue">继续修行</button>
-        <button class="big-btn" id="btnNewChar">新建角色</button>
-        <button class="big-btn ghost" id="btnLoadStart">读取存档</button>
+      <div id="startWelcome">
+        <div class="start-saves" id="startSaves"></div>
+        <div class="start-actions">
+          <button class="big-btn gold" id="btnContinue">继续修行</button>
+          <button class="big-btn" id="btnNewChar">新建角色</button>
+          <button class="big-btn ghost" id="btnLoadStart">读取存档</button>
+        </div>
       </div>
-    </div>
 
-    <div id="createForm" style="display:none">
-      <div class="create-name">
-        <label>道号</label>
-        <input id="inpName" maxlength="8" placeholder="请输入道号" value="无名">
+      <div id="createForm" style="display:none">
+        <div class="create-name">
+          <label>道号</label>
+          <input id="inpName" maxlength="8" placeholder="请输入道号" value="无名">
+        </div>
+        <div class="create-head">
+          <span>先天六维 <em>（总和 60，可重掷 3 次）</em></span>
+          <button class="mini-btn" id="btnReroll">重掷 <b id="rerollLeft">3</b>/3</button>
+        </div>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="qual-row">
+          <span>预览资质</span><b id="qualPreview">凡体</b><em id="qualDesc">修行速度 ×1.0</em>
+        </div>
+        <div class="start-actions">
+          <button class="big-btn gold" id="btnCreate">踏入仙途</button>
+          <button class="big-btn ghost" id="btnBackWelcome">返回</button>
+        </div>
       </div>
-      <div class="create-head">
-        <span>先天六维 <em>（总和 60，可重掷 3 次）</em></span>
-        <button class="mini-btn" id="btnReroll">重掷 <b id="rerollLeft">3</b>/3</button>
-      </div>
-      <div class="stat-grid" id="statGrid"></div>
-      <div class="qual-row">
-        <span>预览资质</span><b id="qualPreview">凡体</b><em id="qualDesc">修行速度 ×1.0</em>
-      </div>
-      <div class="start-actions">
-        <button class="big-btn gold" id="btnCreate">踏入仙途</button>
-        <button class="big-btn ghost" id="btnBackWelcome">返回</button>
-      </div>
+      <p class="start-tip">纯单机 · 图像版 · 双击本文件即可游玩</p>
     </div>
-    <p class="start-tip">纯单机 · 自动存档 · 双击本文件即可游玩</p>
   </div>
 </div>
 
@@ -188,39 +199,47 @@
 <!-- ============ 随机事件 ============ -->
 <div class="modal-mask" id="eventMask">
   <div class="modal-box event-box" id="eventBox">
-    <div class="event-sigil">缘</div>
-    <h3 id="eventTitle">偶遇</h3>
-    <p class="event-text" id="eventText"></p>
-    <div class="event-options" id="eventOptions"></div>
+    <div class="event-art" aria-hidden="true"></div>
+    <div class="event-content">
+      <div class="event-sigil">缘</div>
+      <h3 id="eventTitle">偶遇</h3>
+      <p class="event-text" id="eventText"></p>
+      <div class="event-options" id="eventOptions"></div>
+    </div>
   </div>
 </div>
 
 <!-- ============ 战斗 ============ -->
 <div class="modal-mask battle-mask" id="battleMask">
   <div class="modal-box battle-box" id="battleBox">
+    <div class="battle-art" id="battleArt" aria-hidden="true"></div>
     <div class="battle-head">
       <span>⚔ 交 锋</span>
       <button id="btnSkipBattle" title="跳过当前演出">跳过演出 ›</button>
     </div>
     <div class="battle-field">
       <div class="fighter player-fighter" id="battlePlayer">
-        <div class="fighter-avatar">🧘</div>
-        <b id="battlePlayerName">无名</b>
-        <em id="battlePlayerRealm">炼气一层</em>
-        <div class="bar bar-hp"><i id="battlePlayerHp" style="width:100%"></i></div>
-        <span id="battlePlayerHpText">0 / 0</span>
-        <div class="bar bar-mp"><i id="battlePlayerMp" style="width:100%"></i></div>
-        <span id="battlePlayerMpText">0 / 0</span>
-        <div class="fighter-status" id="battlePlayerStatus"></div>
+        <div class="fighter-figure" id="battlePlayerFigure" aria-hidden="true"></div>
+        <div class="fighter-info">
+          <b id="battlePlayerName">无名</b>
+          <em id="battlePlayerRealm">炼气一层</em>
+          <div class="bar bar-hp"><i id="battlePlayerHp" style="width:100%"></i></div>
+          <span id="battlePlayerHpText">0 / 0</span>
+          <div class="bar bar-mp"><i id="battlePlayerMp" style="width:100%"></i></div>
+          <span id="battlePlayerMpText">0 / 0</span>
+          <div class="fighter-status" id="battlePlayerStatus"></div>
+        </div>
       </div>
       <div class="vs-mark">VS</div>
       <div class="fighter enemy-fighter" id="battleEnemy">
-        <div class="fighter-avatar">👹</div>
-        <b id="battleEnemyName">妖兽</b>
-        <em id="battleEnemyLv">Lv.1</em>
-        <div class="bar bar-hp"><i id="battleEnemyHp" style="width:100%"></i></div>
-        <span id="battleEnemyHpText">0 / 0</span>
-        <div class="fighter-status" id="battleEnemyStatus"></div>
+        <div class="fighter-figure" id="battleEnemyFigure" aria-hidden="true"></div>
+        <div class="fighter-info">
+          <b id="battleEnemyName">妖兽</b>
+          <em id="battleEnemyLv">Lv.1</em>
+          <div class="bar bar-hp"><i id="battleEnemyHp" style="width:100%"></i></div>
+          <span id="battleEnemyHpText">0 / 0</span>
+          <div class="fighter-status" id="battleEnemyStatus"></div>
+        </div>
       </div>
     </div>
     <div class="battle-log" id="battleLog"></div>
@@ -240,13 +259,16 @@
 <!-- ============ 结局 ============ -->
 <div class="modal-mask" id="endingMask">
   <div class="modal-box ending-box" id="endingBox">
-    <div class="ending-sigil" id="endingSigil">终</div>
-    <h1 id="endingTitle">结局</h1>
-    <p id="endingText"></p>
-    <div class="ending-stats" id="endingStats"></div>
-    <div class="start-actions">
-      <button class="big-btn gold" id="btnEndingNew">再开一世</button>
-      <button class="big-btn ghost" id="btnEndingClose">留在此刻</button>
+    <div class="ending-art" aria-hidden="true"></div>
+    <div class="ending-content">
+      <div class="ending-sigil" id="endingSigil">终</div>
+      <h1 id="endingTitle">结局</h1>
+      <p id="endingText"></p>
+      <div class="ending-stats" id="endingStats"></div>
+      <div class="start-actions">
+        <button class="big-btn gold" id="btnEndingNew">再开一世</button>
+        <button class="big-btn ghost" id="btnEndingClose">留在此刻</button>
+      </div>
     </div>
   </div>
 </div>

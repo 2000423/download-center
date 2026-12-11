@@ -1,5 +1,5 @@
 /* ============================================================
- * 凡人修仙 · 网页版 —— 暗色仙侠界面
+ * 凡人修仙 · 图像版 —— 仙侠大图场景 + 立绘 + 玻璃浮层
  * 只动 transform / opacity 做动画，避免布局抖动。
  * ============================================================ */
 :root {
@@ -35,29 +35,33 @@ body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
+/* 全局场景底图：随区域切换，平滑淡入 */
+.world-bg {
+  position: fixed; inset: 0; z-index: -3;
+  background: url("../assets/scene-qingyun.webp") center center / cover no-repeat;
+  opacity: .5;
+  transition: opacity .9s ease;
+  animation: worldDrift 40s ease-in-out infinite alternate;
+}
+.world-bg.swap { opacity: 0; }
+@keyframes worldDrift { from { transform: scale(1.02) translateY(0); } to { transform: scale(1.1) translateY(-1.5%); } }
+.world-veil {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(900px 600px at 12% 0%, rgba(78, 116, 180, .16), transparent 70%),
-    radial-gradient(800px 600px at 92% 100%, rgba(150, 112, 60, .12), transparent 70%),
-    linear-gradient(180deg, #0d1429 0%, #090d19 100%);
-  z-index: -2;
+    radial-gradient(1100px 700px at 50% 0%, rgba(8, 16, 32, .1), rgba(8, 14, 28, .55) 90%),
+    linear-gradient(180deg, rgba(7, 13, 27, .5), rgba(6, 11, 22, .82));
 }
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  opacity: .35;
+  opacity: .28;
   background-image:
     radial-gradient(1px 1px at 20% 30%, #cfe0ff 50%, transparent),
     radial-gradient(1px 1px at 72% 18%, #ffe7a8 50%, transparent),
-    radial-gradient(1px 1px at 45% 78%, #b9d8ff 50%, transparent),
-    radial-gradient(1px 1px at 88% 62%, #cfe0ff 50%, transparent);
-  background-size: 320px 260px, 400px 330px, 360px 400px, 280px 300px;
+    radial-gradient(1px 1px at 45% 78%, #b9d8ff 50%, transparent);
+  background-size: 320px 260px, 400px 330px, 360px 400px;
   z-index: -1;
 }
 body.modal-open { overflow: hidden; }
@@ -99,9 +103,11 @@ body.prestart .app { opacity: 0; }
   align-items: center;
   gap: 22px;
   padding: 10px 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-gold);
   border-radius: var(--radius);
-  background: linear-gradient(110deg, rgba(24, 34, 62, .92), rgba(15, 22, 42, .88));
+  background: linear-gradient(110deg, rgba(18, 28, 48, .82), rgba(10, 18, 34, .78));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
   flex-shrink: 0;
 }
@@ -146,7 +152,9 @@ body.prestart .app { opacity: 0; }
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: rgba(14, 22, 42, .72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
 }
 .col-title { display: flex; align-items: center; gap: 10px; color: var(--gold); font-family: var(--font-serif); letter-spacing: 3px; font-size: 14px; padding: 2px 4px 8px; }
@@ -188,37 +196,70 @@ body.prestart .app { opacity: 0; }
 .scene {
   position: relative;
   overflow: hidden;
-  padding: 20px 24px;
   border: 1px solid var(--line-gold);
   border-radius: var(--radius);
-  background: linear-gradient(135deg, rgba(30, 43, 76, .9), rgba(13, 20, 39, .9));
-  box-shadow: var(--shadow);
-  flex-shrink: 0;
-  min-height: 178px;
+  background: #0b1226;
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  flex: 1 1 60%;
+  min-height: 320px;
 }
-.scene-glow {
-  position: absolute; right: -80px; top: -120px;
-  width: 320px; height: 320px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(232, 196, 106, .14), transparent 68%);
+/* 场景大图：随区域切换 */
+.scene-art {
+  position: absolute; inset: 0;
+  background: url("../assets/scene-qingyun.webp") center center / cover no-repeat;
+  transition: opacity .8s ease, transform 1.2s cubic-bezier(.22, 1, .36, 1);
+  animation: sceneBreath 18s ease-in-out infinite alternate;
+}
+.scene-art.swap { opacity: 0; }
+@keyframes sceneBreath { from { transform: scale(1.03); } to { transform: scale(1.09) translateY(-1%); } }
+.scene-haze {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 14, 30, .5), transparent 45%),
+    linear-gradient(0deg, rgba(7, 12, 26, .9), transparent 55%),
+    radial-gradient(600px 300px at 76% 22%, rgba(232, 196, 106, .12), transparent 70%);
+}
+/* 玩家立绘 */
+.hero-figure {
+  position: absolute; right: 7%; bottom: -8%;
+  width: 32%; max-width: 280px; aspect-ratio: 2 / 3;
+  background: url("../assets/hero.webp") bottom center / contain no-repeat;
+  filter: drop-shadow(0 16px 30px rgba(0, 0, 0, .65)) drop-shadow(0 0 24px rgba(127, 212, 221, .18));
   pointer-events: none;
+  animation: heroFloat 5s ease-in-out infinite;
+  transition: opacity .5s;
 }
-.scene-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+@keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.scene-bloom {
+  position: absolute; right: 10%; bottom: 6%;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 212, 221, .16), transparent 68%);
+  pointer-events: none; filter: blur(10px);
+}
+.scene-info {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 20px 24px;
+  background: linear-gradient(0deg, rgba(7, 12, 26, .82), transparent);
+}
+.scene-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 10px; }
 .scene-tag {
-  font-family: var(--font-serif); font-size: 22px; letter-spacing: 4px; color: var(--gold-2);
-  padding: 2px 0; border-bottom: 1px solid var(--line-gold);
+  font-family: var(--font-serif); font-size: 30px; letter-spacing: 6px; color: var(--gold-2);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .85), 0 0 22px rgba(232, 196, 106, .3);
 }
-.scene-sub { font-size: 12px; color: var(--cyan); }
-.scene-desc { margin: 0 0 16px; color: var(--txt-2); line-height: 1.8; font-size: 13px; max-width: 92%; }
-.scene-progress { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--txt-3); }
-.scene-progress .bar { flex: 1; max-width: 300px; }
+.scene-sub { font-size: 12px; color: var(--cyan); letter-spacing: 1px; text-shadow: 0 2px 8px #000; }
+.scene-desc { margin: 0 0 14px; color: var(--txt-2); line-height: 1.8; font-size: 12.5px; max-width: 58%; text-shadow: 0 2px 8px #000; }
+.scene-progress { display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--txt-3); max-width: 300px; }
+.scene-progress .bar { flex: 1; }
 .scene-progress em { font-style: normal; color: var(--green); font-variant-numeric: tabular-nums; }
 
 .log-wrap {
-  flex: 1; min-height: 0;
+  flex: 1 1 40%; min-height: 150px;
   display: flex; flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: rgba(12, 20, 38, .78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -247,7 +288,9 @@ body.prestart .app { opacity: 0; }
   display: flex; flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel);
+  background: rgba(12, 20, 38, .78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
   overflow: hidden;
 }
@@ -364,7 +407,8 @@ body.prestart .app { opacity: 0; }
   display: flex; align-items: center; gap: 8px;
   padding: 8px 14px; flex-shrink: 0;
   border: 1px solid var(--line); border-radius: var(--radius);
-  background: var(--panel); box-shadow: var(--shadow);
+  background: rgba(12, 20, 38, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
 }
 .foot-btn {
   padding: 8px 13px; border-radius: 9px;
@@ -426,8 +470,27 @@ body.prestart .app { opacity: 0; }
 .big-btn.danger { color: var(--red); border-color: rgba(229, 121, 125, .3); }
 .big-btn:disabled { transform: none; }
 
-/* 启动页 */
-.start-box { width: min(480px, 94vw); text-align: center; padding: 34px 30px 26px; }
+/* 启动页：大图铺底 */
+.start-box {
+  width: min(560px, 94vw); text-align: center; padding: 0;
+  overflow: hidden; background: #0b1226;
+}
+.start-art {
+  position: absolute; inset: 0;
+  background: url("../assets/start-bg.webp") center center / cover no-repeat;
+  animation: startDrift 26s ease-in-out infinite alternate;
+}
+@keyframes startDrift { from { transform: scale(1.04); } to { transform: scale(1.12) translateY(-1%); } }
+.start-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 26, .58), rgba(6, 12, 26, .92) 78%);
+}
+.start-content {
+  position: relative; z-index: 1;
+  padding: 40px 32px 26px;
+  max-height: 90vh; overflow-y: auto;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .7);
+}
 .start-emblem {
   width: 72px; height: 72px; margin: 0 auto 12px;
   display: grid; place-items: center; border-radius: 50%;
@@ -501,7 +564,13 @@ body.prestart .app { opacity: 0; }
 }
 
 /* 事件 */
-.event-box { text-align: center; }
+.event-box { text-align: center; width: min(500px, 94vw); padding: 0; overflow: hidden; }
+.event-art {
+  position: absolute; inset: 0;
+  background: url("../assets/scene-luoxia.webp") center center / cover no-repeat;
+}
+.event-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 12, 26, .6), rgba(6, 12, 26, .9)); }
+.event-content { position: relative; z-index: 1; padding: 28px 26px; max-height: 88vh; overflow-y: auto; }
 .event-sigil {
   width: 54px; height: 54px; margin: 0 auto 10px;
   display: grid; place-items: center; border-radius: 50%;
@@ -520,34 +589,55 @@ body.prestart .app { opacity: 0; }
 .event-opt:hover { transform: translateX(4px); border-color: var(--line-gold); background: rgba(232, 196, 106, .1); }
 .event-opt em { font-style: normal; float: right; color: var(--txt-3); font-size: 11px; }
 
-/* 战斗 */
-.battle-box { width: min(680px, 96vw); padding: 18px 20px 20px; }
-.battle-head { display: flex; align-items: center; margin-bottom: 14px; font-family: var(--font-serif); letter-spacing: 3px; color: var(--gold-2); font-size: 16px; }
+/* 战斗：大图战场 + 立绘 */
+.battle-box { width: min(760px, 96vw); padding: 0; overflow: hidden; background: #0b1226; }
+.battle-art {
+  position: absolute; inset: 0;
+  background: url("../assets/battle-bg.webp") center center / cover no-repeat;
+  animation: startDrift 24s ease-in-out infinite alternate;
+}
+.battle-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 26, .38), rgba(6, 12, 26, .9));
+  background: linear-gradient(180deg, rgba(6, 12, 26, .38), rgba(6, 12, 26, .88));
+}
+.battle-box > .battle-head, .battle-box > .battle-field, .battle-box > .battle-log, .battle-box > .battle-actions { position: relative; z-index: 1; }
+.battle-head { display: flex; align-items: center; margin-bottom: 8px; padding: 16px 20px 0; font-family: var(--font-serif); letter-spacing: 3px; color: var(--gold-2); font-size: 16px; text-shadow: 0 2px 10px #000; }
 .battle-head button { margin-left: auto; font-family: var(--font-sans); letter-spacing: 0; font-size: 11px; background: none; border: none; color: var(--txt-3); }
 .battle-head button:hover { color: var(--gold); }
-.battle-field { display: grid; grid-template-columns: 1fr 60px 1fr; align-items: center; gap: 8px; }
+.battle-field { display: grid; grid-template-columns: 1fr 54px 1fr; align-items: end; gap: 8px; padding: 6px 20px 0; }
 .fighter {
-  display: flex; flex-direction: column; align-items: center; gap: 5px;
-  padding: 14px 10px; border: 1px solid var(--line); border-radius: 12px;
-  background: rgba(255, 255, 255, .025);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 0; background: none; border: none; min-width: 0;
 }
-.fighter.enemy-fighter { border-color: rgba(229, 121, 125, .25); }
-.fighter-avatar { font-size: 40px; line-height: 1.2; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .4)); }
-.fighter b { font-family: var(--font-serif); font-size: 16px; color: var(--gold-2); }
-.fighter em { font-style: normal; font-size: 10px; color: var(--cyan); margin-bottom: 3px; }
+.fighter-figure {
+  width: 100%; height: 210px;
+  background: url("../assets/hero.webp") bottom center / contain no-repeat;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, .65));
+  animation: heroFloat 4s ease-in-out infinite;
+}
+.enemy-fighter .fighter-figure { background-image: url("../assets/enemy-beast.webp"); animation-delay: -2s; }
+.fighter-info {
+  width: 100%; padding: 9px 10px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(8, 14, 30, .78); backdrop-filter: blur(8px);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.fighter.enemy-fighter .fighter-info { border-color: rgba(229, 121, 125, .3); }
+.fighter b { font-family: var(--font-serif); font-size: 15px; color: var(--gold-2); }
+.fighter em { font-style: normal; font-size: 10px; color: var(--cyan); }
 .fighter .bar { width: 100%; height: 8px; }
-.fighter > span:not(.fighter-status) { font-size: 10px; color: var(--txt-3); align-self: flex-start; margin-top: -3px; }
+.fighter > .fighter-info > span:not(.fighter-status) { font-size: 10px; color: var(--txt-3); align-self: flex-start; margin-top: -3px; }
 .fighter-status { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; min-height: 16px; margin-top: 3px; }
 .status-chip { font-size: 9px; padding: 2px 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--txt-2); }
 .vs-mark { text-align: center; font-family: var(--font-serif); font-size: 20px; color: var(--red); text-shadow: 0 0 18px rgba(229, 121, 125, .5); }
 .battle-log {
-  height: 92px; overflow-y: auto; margin: 12px 0;
+  height: 82px; overflow-y: auto; margin: 10px 20px;
   padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px;
-  background: rgba(0, 0, 0, .25); font-size: 11.5px; line-height: 1.7; color: var(--txt-2);
+  background: rgba(6, 11, 24, .72); font-size: 11.5px; line-height: 1.7; color: var(--txt-2);
 }
 .battle-log div + div { margin-top: 2px; }
 .battle-log .crit { color: var(--gold-2); }
-.battle-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+.battle-actions { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; padding: 0 20px 18px; }
 .battle-actions button {
   padding: 9px 13px; border-radius: 9px; font-size: 12px;
   border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--txt-2);
@@ -568,7 +658,10 @@ body.prestart .app { opacity: 0; }
 .region-card .rg-main p { margin: 3px 0 0; font-size: 10.5px; color: var(--txt-3); line-height: 1.5; }
 
 /* 结局 */
-.ending-box { text-align: center; width: min(520px, 94vw); }
+.ending-box { text-align: center; width: min(560px, 94vw); padding: 0; overflow: hidden; }
+.ending-art { position: absolute; inset: 0; background: url("../assets/ascension.webp") center center / cover no-repeat; animation: startDrift 28s ease-in-out infinite alternate; }
+.ending-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 12, 26, .3), rgba(6, 12, 26, .88)); }
+.ending-content { position: relative; z-index: 1; padding: 34px 28px; max-height: 90vh; overflow-y: auto; }
 .ending-sigil { font-family: var(--font-serif); font-size: 46px; color: var(--gold-2); margin-bottom: 8px; }
 .ending-box h1 { font-family: var(--font-serif); font-size: 28px; letter-spacing: 6px; margin: 0 0 14px; color: var(--gold-2); }
 .ending-box p { color: var(--txt-2); line-height: 2; font-size: 13px; }
@@ -608,6 +701,9 @@ body.prestart .app { opacity: 0; }
   .layout { grid-template-columns: 168px minmax(300px, 1fr) 290px; }
   .top-meta { grid-template-columns: repeat(2, auto); gap: 7px 14px; }
   .top-stats { gap: 9px; }
+  .hero-figure { width: 40%; }
+  .scene-desc { max-width: 52%; }
+  .fighter-figure { height: 170px; }
 }
 @media (max-width: 900px) {
   body { overflow: auto; }

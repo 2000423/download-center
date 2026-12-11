@@ -28,6 +28,25 @@
     4: ['疗伤诀'], 5: ['御剑术'], 6: ['五雷正法'], 7: ['疗伤诀']
   };
 
+  /* 图像版：区域 -> 场景大图 */
+  const REGION_ART = {
+    '青云山': 'scene-qingyun.webp',
+    '黑风林': 'scene-heifeng.webp',
+    '落霞谷': 'scene-luoxia.webp',
+    '妖兽山脉': 'scene-yaoshou.webp',
+    '古战场': 'scene-guzhanc.webp',
+    '幽冥秘境': 'scene-youming.webp'
+  };
+  /* 图像版：敌人关键词 -> 战斗背景 / 立绘 */
+  const BATTLE_ART = [
+    { keys: ['鬼', '幽冥', '怨'], bg: 'scene-youming.webp', fig: 'enemy-beast.webp' },
+    { keys: ['战场', '将', '骸'], bg: 'scene-guzhanc.webp', fig: 'enemy-beast.webp' },
+    { keys: ['熊', '山脉'], bg: 'scene-yaoshou.webp', fig: 'enemy-beast.webp' },
+    { keys: ['蛇', '炎', '霞'], bg: 'scene-luoxia.webp', fig: 'enemy-beast.webp' },
+    { keys: ['狼', '风'], bg: 'scene-heifeng.webp', fig: 'enemy-beast.webp' }
+  ];
+  let lastSceneArt = '';
+
   let started = false;
   let actionLock = false;
   let currentTab = 'attr';
@@ -258,6 +277,17 @@
     }).join('');
   }
 
+  function setArt(el, file) {
+    if (!el || !file) return;
+    const url = 'url("assets/' + file + '")';
+    if (el.style.backgroundImage === url) return;
+    el.classList.add('swap');
+    setTimeout(function () {
+      el.style.backgroundImage = url;
+      requestAnimationFrame(function () { el.classList.remove('swap'); });
+    }, 260);
+  }
+
   function renderScene() {
     const p = E.state.player;
     const reg = C.REGIONS[p.location] || C.REGIONS['青云山'];
@@ -267,6 +297,14 @@
     const prog = p.regionProgress[p.location] || 0;
     $('regionBar').style.width = prog + '%';
     $('regionText').textContent = prog + '%';
+
+    // 图像版：场景大图 + 全局底图随区域切换
+    const art = REGION_ART[p.location] || 'scene-qingyun.webp';
+    if (art !== lastSceneArt) {
+      lastSceneArt = art;
+      setArt($('sceneArt'), art);
+      setArt($('worldBg'), art);
+    }
   }
 
   function renderLog(force) {
@@ -717,6 +755,17 @@
     battleBusy = false;
     A.resetSkip();
     $('battleLog').innerHTML = '';
+    // 图像版：按敌人与所在区域切换战场背景
+    const where = E.state.player.location;
+    let bg = REGION_ART[where] || 'battle-bg.webp';
+    if (context === '秘境') bg = 'scene-youming.webp';
+    for (let i = 0; i < BATTLE_ART.length; i++) {
+      const m = BATTLE_ART[i];
+      for (let j = 0; j < m.keys.length; j++) {
+        if (enemy.name.indexOf(m.keys[j]) >= 0) { bg = m.bg; break; }
+      }
+    }
+    $('battleArt').style.backgroundImage = 'url("assets/' + bg + '")';
     appendBattleLog('遭遇 ' + enemy.name + '（Lv.' + enemy.level + '）');
     renderBattle();
     openMask('battleMask');
